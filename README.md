@@ -48,7 +48,7 @@ git push -u origin main
 3. في GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 4. بعد نجاح الـ workflow، افتح الرابط:
 
-`https://YOUR_USERNAME.github.io/egyptian-steel-system/`
+**https://AlaaAhmedpro.github.io/egyptian-steel-system/**
 
 > تسجيل الدخول التجريبي: `admin@egyptiansteel.com` / `demo1234`
 
