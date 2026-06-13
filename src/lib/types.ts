@@ -74,8 +74,11 @@ export interface Attachment {
   id: string;
   name: string;
   size: number;
-  /** data URL (for in-app PDF preview in the demo) */
+  /** data URL (for in-app preview in the demo) */
   dataUrl?: string;
+  mimeType?: string;
+  /** نص مستخرج من PDF أو OCR للبحث داخل المرفق */
+  searchText?: string;
 }
 
 export interface LogEntry {

@@ -13,6 +13,7 @@ import {
   SEED_DEPARTMENTS,
 } from "../lib/constants";
 import { ENTITIES, SEED_NEWS, SEED_RECORDS } from "../lib/mockData";
+import { enrichRecordAttachmentSearch } from "../lib/attachmentSearch";
 import type {
   Branch,
   CategoryItem,
@@ -95,7 +96,7 @@ const DataContext = createContext<DataContextValue | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [records, setRecords] = useState<RecordItem[]>(() =>
-    load(LS_RECORDS, SEED_RECORDS),
+    load(LS_RECORDS, SEED_RECORDS).map(enrichRecordAttachmentSearch),
   );
   const [news, setNews] = useState<NewsItem[]>(() => load(LS_NEWS, SEED_NEWS));
   const [entities, setEntities] = useState<Entity[]>(() =>
@@ -301,7 +302,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetDemo = useCallback(() => {
-    setRecords(SEED_RECORDS);
+    setRecords(SEED_RECORDS.map(enrichRecordAttachmentSearch));
     setNews(SEED_NEWS);
     setEntities(ENTITIES);
     setBranches(SEED_BRANCHES);

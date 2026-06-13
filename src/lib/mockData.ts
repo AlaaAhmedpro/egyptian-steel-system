@@ -1,4 +1,5 @@
 import { BRANCHES, DEPARTMENTS } from "./constants";
+import { buildDemoAttachmentSearchText } from "./attachmentSearch";
 import type {
   Attachment,
   Category,
@@ -178,10 +179,16 @@ function addDays(base: Date, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const sampleAttachment = (name: string): Attachment => ({
+const sampleAttachment = (
+  name: string,
+  subject: string,
+  notes?: string,
+): Attachment => ({
   id: crypto.randomUUID(),
   name,
   size: 180000 + Math.floor(Math.random() * 800000),
+  mimeType: "application/pdf",
+  searchText: buildDemoAttachmentSearchText(name, subject, notes),
 });
 
 function buildRecords(): RecordItem[] {
@@ -245,7 +252,10 @@ function buildRecords(): RecordItem[] {
         entityId: entity.id,
         subject,
         category: dept.category,
-        attachments: rng() > 0.4 ? [sampleAttachment(`${subject.slice(0, 18)}.pdf`)] : [],
+        attachments:
+          rng() > 0.4
+            ? [sampleAttachment(`${subject.slice(0, 18)}.pdf`, subject, notes)]
+            : [],
         branchId: branch.id,
         departmentId: dept.id,
         assignee: assignee.name,
@@ -275,7 +285,10 @@ function buildRecords(): RecordItem[] {
       entityId: entity.id,
       subject,
       category: pick(categories, rng),
-      attachments: rng() > 0.5 ? [sampleAttachment(`${subject.slice(0, 18)}.pdf`)] : [],
+      attachments:
+        rng() > 0.5
+          ? [sampleAttachment(`${subject.slice(0, 18)}.pdf`, subject, notes)]
+          : [],
       branchId: branch.id,
       departmentId: dept.id,
       assignee: assignee.name,

@@ -300,7 +300,7 @@ export function RecordForm({ kind }: { kind: RecordKind }) {
           </Card>
 
           <Card>
-            <CardHeader title="المرفقات" subtitle="نسخة ضوئية PDF من الخطاب ومرفقاته" />
+            <CardHeader title="المرفقات" subtitle="PDF أو صور — يُفهرَس النص تلقائياً للبحث في الأرشيف" />
             <div className="p-5 pt-0">
               <FileUpload
                 attachments={form.attachments}

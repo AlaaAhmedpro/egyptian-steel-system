@@ -408,7 +408,7 @@ export function RecordDetail({ kind }: { kind: RecordKind }) {
                     placeholder="اكتب الإجراء الذي تم اتخاذه..."
                   />
                 </Field>
-                <Field label="مرفقات الإجراء (PDF — اختياري)">
+                <Field label="مرفقات الإجراء (PDF أو صورة — اختياري)">
                   <FileUpload
                     compact
                     attachments={actionAttachments}

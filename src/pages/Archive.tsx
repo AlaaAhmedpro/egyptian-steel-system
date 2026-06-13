@@ -8,16 +8,23 @@ import { Input } from "../components/ui/Input";
 import { SearchableSelect } from "../components/ui/SearchableSelect";
 import { EmptyState } from "../components/ui/EmptyState";
 import { useData } from "../store/DataStore";
+import {
+  recordHasAttachmentMatch,
+  recordMatchesArchiveSearch,
+} from "../lib/attachmentSearch";
 import { effectiveStatus } from "../lib/status";
 import { formatShortDate } from "../lib/format";
+import { useArchiveAttachmentIndexing } from "../hooks/useArchiveAttachmentIndexing";
 import { usePagination, PAGE_SIZE_RECORDS } from "../hooks/usePagination";
 import { Pagination } from "../components/ui/Pagination";
 
 export function Archive() {
-  const { records, branches, departments, entities } = useData();
+  const { records, branches, departments, entities, updateRecord } = useData();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<"all" | "correspondence" | "assignment">("all");
+
+  useArchiveAttachmentIndexing(records, updateRecord);
 
   const archived = useMemo(
     () =>
@@ -25,14 +32,8 @@ export function Archive() {
         .filter((r) => effectiveStatus(r) === "closed")
         .filter((r) => kind === "all" || r.kind === kind)
         .filter((r) => {
-          const q = search.trim().toLowerCase();
-          if (!q) return true;
           const entity = entities.find((e) => e.id === r.entityId)?.name || "";
-          return (
-            r.regNumber.toLowerCase().includes(q) ||
-            r.subject.toLowerCase().includes(q) ||
-            entity.toLowerCase().includes(q)
-          );
+          return recordMatchesArchiveSearch(r, search, entity);
         })
         .sort(
           (a, b) =>
@@ -77,10 +78,13 @@ export function Archive() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="بحث في الأرشيف برقم القيد أو الجهة أو الموضوع..."
+              placeholder="بحث برقم القيد أو الموضوع أو الجهة أو نص داخل المرفقات (PDF/صورة)..."
               className="pr-10"
             />
           </div>
+          <p className="text-xs leading-relaxed text-steel-500 dark:text-steel-400">
+            يدعم البحث بالعربية والإنجليزية داخل ملفات PDF والصور المرفوعة.
+          </p>
           <SearchableSelect
             value={kind}
             onChange={(v) => setKind(v as typeof kind)}
@@ -105,6 +109,8 @@ export function Archive() {
                 const entity = entities.find((e) => e.id === r.entityId);
                 const branch = branches.find((b) => b.id === r.branchId);
                 const dept = departments.find((d) => d.id === r.departmentId);
+                const attachmentHit =
+                  search.trim() && recordHasAttachmentMatch(r, search);
                 return (
                   <button
                     key={r.id}
@@ -131,6 +137,11 @@ export function Archive() {
                         <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-steel-800 dark:text-steel-100">
                           {r.subject}
                         </p>
+                        {attachmentHit && (
+                          <span className="mt-2 inline-flex rounded-full bg-brand-500/10 px-2.5 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300">
+                            تطابق في مرفق
+                          </span>
+                        )}
                       </div>
                       {r.attachments.length > 0 && (
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-steel-500/10 px-2.5 py-1 text-[11px] font-bold text-steel-500 dark:text-steel-400">
@@ -179,6 +190,8 @@ export function Archive() {
               <tbody>
                 {pageRows.map((r) => {
                   const entity = entities.find((e) => e.id === r.entityId);
+                  const attachmentHit =
+                    search.trim() && recordHasAttachmentMatch(r, search);
                   return (
                     <tr
                       key={r.id}
@@ -198,8 +211,13 @@ export function Archive() {
                         {r.kind === "assignment" ? "تكليف" : "مكاتبة"}
                       </td>
                       <td className="px-4 py-3 text-steel-600 dark:text-steel-300">{entity?.name}</td>
-                      <td className="max-w-[260px] truncate px-4 py-3 text-steel-700 dark:text-steel-200">
-                        {r.subject}
+                      <td className="max-w-[260px] px-4 py-3 text-steel-700 dark:text-steel-200">
+                        <p className="truncate font-medium">{r.subject}</p>
+                        {attachmentHit && (
+                          <span className="mt-1 inline-flex rounded-full bg-brand-500/10 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300">
+                            تطابق في مرفق
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-steel-600 dark:text-steel-300">
                         {branches.find((b) => b.id === r.branchId)?.name}
