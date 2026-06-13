@@ -59,16 +59,20 @@ export function Archive() {
         subtitle="المكاتبات والتكليفات المغلقة والمؤرشفة"
         icon={<ArchiveIcon className="h-6 w-6" />}
         actions={
-          <Button variant="outline" onClick={() => window.print()} className="no-print">
+          <Button
+            variant="outline"
+            onClick={() => window.print()}
+            className="no-print w-full justify-center sm:w-auto"
+          >
             <Printer className="h-4 w-4" />
             طباعة
           </Button>
         }
       />
 
-      <Card className="mb-4 p-4 no-print">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
+      <Card className="mb-4 p-3 sm:p-4 no-print">
+        <div className="flex flex-col gap-3">
+          <div className="relative w-full min-w-0">
             <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-steel-400" />
             <Input
               value={search}
@@ -80,7 +84,7 @@ export function Archive() {
           <SearchableSelect
             value={kind}
             onChange={(v) => setKind(v as typeof kind)}
-            className="w-40"
+            className="w-full sm:w-48"
             options={[
               { value: "all", label: "الكل" },
               { value: "correspondence", label: "مكاتبات" },
@@ -95,7 +99,70 @@ export function Archive() {
         {archived.length === 0 ? (
           <EmptyState title="لا توجد مكاتبات مؤرشفة" subtitle="ستظهر هنا المكاتبات المغلقة" />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="mobile-data-list divide-y divide-steel-100 dark:divide-steel-800 md:hidden">
+              {pageRows.map((r) => {
+                const entity = entities.find((e) => e.id === r.entityId);
+                const branch = branches.find((b) => b.id === r.branchId);
+                const dept = departments.find((d) => d.id === r.departmentId);
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        r.kind === "assignment"
+                          ? `/assignments/${r.id}`
+                          : `/correspondence/${r.id}`,
+                      )
+                    }
+                    className="mobile-record-card w-full p-4 text-right transition-colors hover:bg-brand-500/5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-bold text-brand-600 dark:text-brand-400">
+                            {r.regNumber}
+                          </span>
+                          <span className="rounded-full bg-steel-500/10 px-2 py-0.5 text-[10px] font-bold text-steel-500 dark:text-steel-400">
+                            {r.kind === "assignment" ? "تكليف" : "مكاتبة"}
+                          </span>
+                        </div>
+                        <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-steel-800 dark:text-steel-100">
+                          {r.subject}
+                        </p>
+                      </div>
+                      {r.attachments.length > 0 && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-steel-500/10 px-2.5 py-1 text-[11px] font-bold text-steel-500 dark:text-steel-400">
+                          <Paperclip className="h-3.5 w-3.5" />
+                          {r.attachments.length}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-steel-500 dark:text-steel-400">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">الجهة</span>
+                        <span className="line-clamp-1">{entity?.name}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">مقر المصنع</span>
+                        <span className="line-clamp-1">{branch?.name}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">تاريخ الإغلاق</span>
+                        <span>{formatShortDate(r.executedDate || r.arrivalDate)}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">الأدارة / الفرع</span>
+                        <span className="line-clamp-1">{dept?.name}</span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="data-table-wrap hidden overflow-x-auto md:block">
             <table className="w-full text-right text-sm">
               <thead>
                 <tr className="border-y border-steel-100 bg-steel-50 text-xs text-steel-500 dark:border-steel-800 dark:bg-steel-800/40">
@@ -154,7 +221,8 @@ export function Archive() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
         {archived.length > 0 && (
           <Pagination
