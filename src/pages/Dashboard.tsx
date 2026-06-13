@@ -201,7 +201,7 @@ export function Dashboard() {
       />
 
       {/* شريط الملخص */}
-      <div className="dash-hero relative mb-8 p-6 md:p-8">
+      <div className="dash-hero relative mb-6 p-4 sm:mb-8 sm:p-6 md:p-8">
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-brand-100">
@@ -272,7 +272,7 @@ export function Dashboard() {
                 value={perfBranch}
                 onChange={setPerfBranch}
                 options={perfBranchOptions}
-                className="w-44"
+                className="w-full sm:w-44"
                 aria-label="فلتر مقر المصنع"
                 searchPlaceholder="بحث في المقار..."
               />
@@ -310,7 +310,7 @@ export function Dashboard() {
                 value={flowMonth}
                 onChange={setFlowMonth}
                 options={flowMonthOptions}
-                className="w-44"
+                className="w-full sm:w-44"
                 searchPlaceholder="بحث في الشهور..."
               />
             }
@@ -377,7 +377,71 @@ export function Dashboard() {
             icon={<AlertTriangle className="h-5 w-5" />}
             variant="red"
           />
-          <div className="overflow-x-auto px-5 pb-5">
+          <div className="mobile-data-list divide-y divide-steel-100 dark:divide-steel-800 md:hidden">
+            {overduePagination.paginated.map((r) => {
+              const entity = entities.find((e) => e.id === r.entityId);
+              const branch = branches.find((b) => b.id === r.branchId);
+              return (
+                <div
+                  key={r.id}
+                  className="mobile-overdue-card p-4"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        r.kind === "assignment"
+                          ? `/assignments/${r.id}`
+                          : `/correspondence/${r.id}`,
+                      )
+                    }
+                    className="w-full text-right"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <span className="font-mono text-sm font-bold text-brand-600 dark:text-brand-400">
+                          {r.regNumber}
+                        </span>
+                        <p className="mt-2 line-clamp-2 text-sm font-medium text-steel-700 dark:text-steel-200">
+                          {r.subject}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 animate-pulse-red items-center rounded-full bg-red-500/10 px-3 py-1 font-mono text-xs font-bold text-red-600 dark:text-red-400">
+                        {formatNumber(overdueDays(r))} يوم
+                      </span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-steel-500 dark:text-steel-400 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">الجهة</span>
+                        <span className="line-clamp-1">{entity?.name}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">مقر المصنع</span>
+                        <span className="line-clamp-1">{branch?.name}</span>
+                      </div>
+                    </div>
+                  </button>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    onClick={() => setUrgent(r)}
+                    className="no-print mt-3 w-full justify-center"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    استعجال
+                  </Button>
+                </div>
+              );
+            })}
+            {overdueList.length === 0 && (
+              <DashEmpty
+                icon={<PartyPopper className="h-8 w-8 text-brand-500" />}
+                message="لا توجد مكاتبات متأخرة — أداء ممتاز"
+              />
+            )}
+          </div>
+
+          <div className="data-table-wrap hidden overflow-x-auto px-5 pb-5 md:block">
             <table className="dash-table w-full min-w-[640px] text-right text-sm">
               <thead>
                 <tr className="border-y border-steel-100 bg-steel-50/90 text-steel-500 dark:border-steel-800 dark:bg-steel-800/50">

@@ -42,7 +42,7 @@ export function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMobileOpen(true)} />
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-x-hidden overflow-y-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -50,7 +50,7 @@ export function AppLayout() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.25 }}
-              className="mx-auto max-w-[1400px] p-4 md:p-6"
+              className="app-main mx-auto w-full min-w-0 max-w-[1400px] px-3 py-4 sm:px-4 md:p-6"
             >
               <Outlet />
             </motion.div>

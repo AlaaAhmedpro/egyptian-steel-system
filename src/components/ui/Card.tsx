@@ -38,7 +38,7 @@ export function CardHeader({
   variant?: HeaderVariant;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-steel-100/80 p-5 pb-4 sm:flex-row sm:items-start sm:justify-between dark:border-steel-800/80">
+    <div className="flex flex-col gap-3 border-b border-steel-100/80 p-4 pb-3 sm:flex-row sm:items-start sm:justify-between sm:p-5 sm:pb-4 dark:border-steel-800/80">
       <div className="flex min-w-0 items-center gap-3">
         {icon && (
           <div
@@ -61,7 +61,11 @@ export function CardHeader({
           )}
         </div>
       </div>
-      {action && <div className="shrink-0 sm:pt-0.5">{action}</div>}
+      {action && (
+        <div className="w-full min-w-0 shrink-0 sm:w-auto sm:pt-0.5 [&_.searchable-select]:w-full sm:[&_.searchable-select]:w-auto">
+          {action}
+        </div>
+      )}
     </div>
   );
 }

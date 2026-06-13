@@ -7,7 +7,6 @@ import {
   Search,
   Paperclip,
   Printer,
-  SlidersHorizontal,
 } from "lucide-react";
 import { PageHeader } from "../components/common/PageHeader";
 import { Card } from "../components/ui/Card";
@@ -120,13 +119,20 @@ export function RecordsList({ kind }: { kind: RecordKind }) {
           )
         }
         actions={
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => window.print()} className="no-print">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={() => window.print()}
+              className="no-print w-full justify-center sm:w-auto"
+            >
               <Printer className="h-4 w-4" />
               طباعة
             </Button>
             {can.manageRecords(user?.role) && (
-              <Button onClick={() => navigate(`${base}/new`)}>
+              <Button
+                onClick={() => navigate(`${base}/new`)}
+                className="w-full justify-center sm:w-auto"
+              >
                 <Plus className="h-4 w-4" />
                 {kind === "correspondence" ? "تسجيل مكاتبة" : "تسجيل تكليف"}
               </Button>
@@ -135,9 +141,9 @@ export function RecordsList({ kind }: { kind: RecordKind }) {
         }
       />
 
-      <Card className="mb-4 p-4 no-print">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
+      <Card className="mb-4 p-3 sm:p-4 no-print">
+        <div className="flex flex-col gap-3">
+          <div className="relative w-full min-w-0">
             <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-steel-400" />
             <Input
               value={search}
@@ -146,27 +152,26 @@ export function RecordsList({ kind }: { kind: RecordKind }) {
               className="pr-10"
             />
           </div>
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-steel-400" />
+          <div className="filter-bar grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <SearchableSelect
               value={statusFilter}
               onChange={(v) => setStatusFilter(v as Status | "all")}
               options={statusOptions}
-              className="w-44"
+              className="w-full"
               searchPlaceholder="بحث في الحالات..."
             />
             <SearchableSelect
               value={branchFilter}
               onChange={setBranchFilter}
               options={branchOptions}
-              className="w-44"
+              className="w-full"
               searchPlaceholder="بحث في المقار..."
             />
             <SearchableSelect
               value={deptFilter}
               onChange={setDeptFilter}
               options={deptOptions}
-              className="w-48"
+              className="w-full sm:col-span-2 lg:col-span-1"
               searchPlaceholder="بحث في الأدارات..."
             />
           </div>
@@ -180,7 +185,78 @@ export function RecordsList({ kind }: { kind: RecordKind }) {
             subtitle="جرّب تعديل البحث أو الفلاتر"
           />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="mobile-data-list divide-y divide-steel-100 dark:divide-steel-800 md:hidden">
+              {pageRows.map((r) => {
+                const entity = entities.find((e) => e.id === r.entityId);
+                const branch = branches.find((b) => b.id === r.branchId);
+                const dept = departments.find((d) => d.id === r.departmentId);
+                const status = effectiveStatus(r);
+                const od = overdueDays(r);
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => navigate(`${base}/${r.id}`)}
+                    className="mobile-record-card w-full p-4 text-right transition-colors hover:bg-brand-500/5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-bold text-brand-600 dark:text-brand-400">
+                            {r.regNumber}
+                          </span>
+                          {r.attachments.length > 0 && (
+                            <Paperclip className="h-3.5 w-3.5 text-steel-400" />
+                          )}
+                        </div>
+                        <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-steel-800 dark:text-steel-100">
+                          {r.subject}
+                        </p>
+                      </div>
+                      <StatusBadge status={status} />
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-steel-500 dark:text-steel-400">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">الجهة</span>
+                        <span className="line-clamp-1">{entity?.name}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">مقر المصنع</span>
+                        <span className="line-clamp-1">{branch?.name}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">المسؤول</span>
+                        <span className="line-clamp-1">{r.assignee}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold text-steel-400">الموعد</span>
+                        <span className="text-steel-600 dark:text-steel-300">
+                          {formatShortDate(r.deadline)}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-0.5 block",
+                            status === "overdue"
+                              ? "font-bold text-red-500"
+                              : "text-steel-400",
+                          )}
+                        >
+                          {status === "overdue"
+                            ? `${formatNumber(od)} أيام`
+                            : relativeDeadline(r.deadline)}
+                        </span>
+                      </div>
+                    </div>
+                    {dept?.name && (
+                      <p className="mt-2 truncate text-[11px] text-steel-400">{dept.name}</p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="data-table-wrap hidden overflow-x-auto md:block">
             <table className="w-full text-right text-sm">
               <thead>
                 <tr className="border-b border-steel-100 bg-steel-50 text-xs text-steel-500 dark:border-steel-800 dark:bg-steel-800/40">
@@ -243,7 +319,8 @@ export function RecordsList({ kind }: { kind: RecordKind }) {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
         {filtered.length > 0 && (
           <Pagination

@@ -54,7 +54,7 @@ export function SearchableSelect({
     : options;
 
   return (
-    <div className={cn("relative", className)} ref={ref}>
+    <div className={cn("searchable-select relative", className)} ref={ref}>
       <button
         type="button"
         disabled={disabled}
