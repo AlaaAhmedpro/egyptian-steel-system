@@ -45,8 +45,10 @@ git remote add origin https://github.com/YOUR_USERNAME/egyptian-steel-system.git
 git push -u origin main
 ```
 
-3. في GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. بعد نجاح الـ workflow، افتح الرابط:
+3. في GitHub: **Settings → Pages → Build and deployment**:
+   - **Source**: Deploy from a branch
+   - **Branch**: `gh-pages` / `/ (root)`
+4. بعد نجاح الـ workflow (Actions → Deploy to GitHub Pages)، افتح الرابط:
 
 **https://AlaaAhmedpro.github.io/egyptian-steel-system/**
 
